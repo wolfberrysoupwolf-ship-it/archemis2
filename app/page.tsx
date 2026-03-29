@@ -1,9 +1,19 @@
-import { createClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/auth-helpers-nextjs";
 
 export default async function HomePage() {
-  const supabase = createClient(
+  const cookieStore = await cookies(); // ← ⭐ 必ず await
+
+  const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name) {
+          return cookieStore.get(name)?.value;
+        },
+      },
+    }
   );
 
   const { data: post } = await supabase
@@ -26,22 +36,12 @@ export default async function HomePage() {
             ファイルを見る
           </a>
 
-<a href={`/post/${p.id}`} className="text-blue-600 text-sm mt-2 inline-block">
-  詳細を見る →
-</a>
-
-          {p.tags?.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {p.tags.map((t: string) => (
-                <span
-                  key={t}
-                  className="px-2 py-1 bg-gray-200 rounded text-xs"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          )}
+          <a
+            href={`/post/${p.id}`}
+            className="text-blue-600 text-sm mt-2 inline-block"
+          >
+            詳細を見る →
+          </a>
         </div>
       ))}
     </div>
