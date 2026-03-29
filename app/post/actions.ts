@@ -22,5 +22,5 @@ export async function createComment(formData: FormData) {
     throw new Error("コメントの追加に失敗しました");
   }
 
-  revalidatePath(`/posts/${postId}`);
+  revalidatePath(`/post/${postId}`);
 }

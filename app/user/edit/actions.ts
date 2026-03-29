@@ -1,51 +1,71 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/auth-helpers-nextjs";
+import { createClient } from "@supabase/supabase-js";
 
-export async function updateProfile(formData: FormData) {
-  const name = formData.get("name") as string;
-  const bio = formData.get("bio") as string;
-  const avatar = formData.get("avatar") as File | null;
-
-  const supabase = createServerClient(
+export async function getProfile() {
+  const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { cookies }
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
-  // ログインユーザー
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) throw new Error("ログインが必要です");
+  if (!user) return null;
 
-  let avatarUrl = null;
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single();
 
-  // アバターアップロード
-  if (avatar && avatar.size > 0) {
-    const fileName = `avatars/${user.id}-${Date.now()}`;
+  return { user, profile };
+}
 
-    const { error: uploadError } = await supabase.storage
-      .from("profiles")
-      .upload(fileName, avatar, { upsert: true });
+export async function updateProfile(formData: FormData) {
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
 
-    if (uploadError) throw new Error("アバターのアップロードに失敗しました");
+  const name = formData.get("name") as string;
+  const bio = formData.get("bio") as string;
+  const avatar = formData.get("avatar") as File | null;
 
-    const { data } = supabase.storage.from("profiles").getPublicUrl(fileName);
-    avatarUrl = data.publicUrl;
-  }
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return;
 
   // プロフィール更新
-  const { error } = await supabase
+  await supabase
     .from("profiles")
     .update({
       name,
       bio,
-      ...(avatarUrl && { avatar_url: avatarUrl }),
     })
     .eq("id", user.id);
 
-  if (error) throw new Error("プロフィール更新に失敗しました");
+  // アバター画像があればアップロード
+  if (avatar && avatar.size > 0) {
+    const arrayBuffer = await avatar.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    const filePath = `avatars/${user.id}`;
+
+    await supabase.storage
+      .from("avatars")
+      .upload(filePath, buffer, { upsert: true });
+
+    const { data: urlData } = supabase.storage
+      .from("avatars")
+      .getPublicUrl(filePath);
+
+    await supabase
+      .from("profiles")
+      .update({ avatar_url: urlData.publicUrl })
+      .eq("id", user.id);
+  }
 }

@@ -1,7 +1,7 @@
 export default function PostCard({ post }: any) {
   return (
     <a
-      href={`/posts/${post.id}`}
+      href={`/post/${post.id}`}
       className="block bg-white p-4 rounded border hover:bg-gray-50"
     >
       <h2 className="text-xl font-bold">{post.title}</h2>

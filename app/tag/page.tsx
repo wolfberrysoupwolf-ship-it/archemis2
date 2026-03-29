@@ -3,8 +3,8 @@ import { supabase } from "@/lib/supabase";
 export default async function TagPage({ params }: { params: { tag: string } }) {
   const tag = decodeURIComponent(params.tag);
 
-  const { data: posts, error } = await supabase
-    .from("posts")
+  const { data: post, error } = await supabase
+    .from("post")
     .select("*")
     .contains("tags", [tag]) // ← ここがポイント
     .order("created_at", { ascending: false });
@@ -17,15 +17,15 @@ export default async function TagPage({ params }: { params: { tag: string } }) {
     <div className="p-8 max-w-3xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">タグ: {tag}</h1>
 
-      <a href="/posts" className="text-blue-600 hover:underline text-sm">
+      <a href="/post" className="text-blue-600 hover:underline text-sm">
         ← 投稿一覧に戻る
       </a>
 
       <ul className="space-y-4 mt-6">
-        {posts?.map((post) => (
+        {post?.map((post) => (
           <li key={post.id} className="border rounded p-4 hover:bg-gray-50 transition">
             <a
-              href={`/posts/${post.filename}`}
+              href={`/post/${post.filename}`}
               className="text-blue-600 font-medium hover:underline"
             >
               {post.title}

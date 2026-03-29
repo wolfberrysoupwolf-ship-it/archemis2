@@ -5,7 +5,7 @@ export async function POST(req: Request) {
   const { title, description, tags, filename } = body;
 
   const { data, error } = await supabase
-    .from("posts")
+    .from("post")
     .insert([{ title, description, tags, filename }])
     .select();
 

@@ -23,7 +23,7 @@ export async function createPost(formData: FormData) {
     const fileName = `${Date.now()}-${file.name}`;
 
     const { data, error } = await supabase.storage
-      .from("posts")
+      .from("post")
       .upload(fileName, file, {
         cacheControl: "3600",
         upsert: false,
@@ -36,14 +36,14 @@ export async function createPost(formData: FormData) {
 
     // 公開URLを取得
     const { data: publicUrlData } = supabase.storage
-      .from("posts")
+      .from("post")
       .getPublicUrl(fileName);
 
     fileUrl = publicUrlData.publicUrl;
   }
 
   // --- DB insert ---
-  const { error: insertError } = await supabase.from("posts").insert({
+  const { error: insertError } = await supabase.from("post").insert({
     title,
     description,
     tags,

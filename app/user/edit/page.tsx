@@ -1,34 +1,20 @@
-import { createServerClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
+import { getProfile } from "./actions";
 import { updateProfile } from "./actions";
 
 export default async function EditProfilePage() {
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { cookies }
-  );
+  const data = await getProfile();
 
-  // ログインユーザー
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  if (!data || !data.user) {
+    return <p>ログインが必要です</p>;
+  }
 
-  if (!user) return <p>ログインが必要です</p>;
-
-  // プロフィール取得
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  const { profile } = data;
 
   return (
     <div className="max-w-xl mx-auto bg-white p-6 rounded border space-y-6">
       <h1 className="text-2xl font-bold">プロフィール編集</h1>
 
       <form action={updateProfile} className="space-y-4" encType="multipart/form-data">
-        {/* 名前 */}
         <div>
           <label className="block text-sm font-semibold">名前</label>
           <input
@@ -39,7 +25,6 @@ export default async function EditProfilePage() {
           />
         </div>
 
-        {/* Bio */}
         <div>
           <label className="block text-sm font-semibold">自己紹介</label>
           <textarea
@@ -49,7 +34,6 @@ export default async function EditProfilePage() {
           />
         </div>
 
-        {/* アバター */}
         <div>
           <label className="block text-sm font-semibold">アバター画像</label>
 

@@ -4,47 +4,48 @@ import { createClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 
 export async function createPost(formData: FormData) {
+  const file = formData.get("file") as File | null;
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
+  const tagsRaw = formData.get("tags") as string;
+  const tags = tagsRaw.split(",").map(t => t.trim());
 
-  const rawTags = formData.get("tags") as string | null;
-  const tags = rawTags
-    ? rawTags.split(",").map((t) => t.trim())
-    : [];
-
-  const file = formData.get("file") as File | null;
+  if (!file) {
+    throw new Error("ファイルが受け取れていません");
+  }
 
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
-  let fileUrl = null;
+  const fileName = `${Date.now()}-${file.name}`;
 
-  if (file && file.size > 0) {
-    const fileName = `${Date.now()}-${file.name}`;
+  const { error: uploadError } = await supabase.storage
+    .from("post")
+    .upload(fileName, file);
 
-    const { error } = await supabase.storage
-      .from("posts")
-      .upload(fileName, file);
-
-    if (error) throw new Error("ファイルのアップロードに失敗しました");
-
-    const { data: publicUrlData } = supabase.storage
-      .from("posts")
-      .getPublicUrl(fileName);
-
-    fileUrl = publicUrlData.publicUrl;
+  if (uploadError) {
+    console.error(uploadError);
+    throw new Error("ファイルのアップロードに失敗しました");
   }
 
-  const { error: insertError } = await supabase.from("posts").insert({
+  const { data: publicUrlData } = supabase.storage
+    .from("post")
+    .getPublicUrl(fileName);
+
+  // ⭐⭐⭐ 一覧に複数表示されるために必要な部分 ⭐⭐⭐
+  const { error: insertError } = await supabase.from("post").insert({
     title,
     description,
+    file_url: publicUrlData.publicUrl,
     tags,
-    file_url: fileUrl,
   });
 
-  if (insertError) throw new Error("投稿の保存に失敗しました");
+  if (insertError) {
+    console.error(insertError);
+    throw new Error("投稿の保存に失敗しました");
+  }
 
   redirect("/complete");
 }
