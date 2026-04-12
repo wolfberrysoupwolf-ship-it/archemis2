@@ -1,14 +1,13 @@
 import { supabase } from "@/lib/supabase";
 
-export default function Page({ params }: { params: { tag: string } }) {
+export default async function Page({ params }: { params: { tag: string } }) {
   const tag = params.tag;
-  return <div>Tag: {tag}</div>;
-}
 
+  // Supabase からタグ一致の投稿を取得
   const { data: post, error } = await supabase
     .from("post")
     .select("*")
-    .contains("tags", [tag]) // ← ここがポイント
+    .contains("tags", [tag])
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -25,7 +24,10 @@ export default function Page({ params }: { params: { tag: string } }) {
 
       <ul className="space-y-4 mt-6">
         {post?.map((post) => (
-          <li key={post.id} className="border rounded p-4 hover:bg-gray-50 transition">
+          <li
+            key={post.id}
+            className="border rounded p-4 hover:bg-gray-50 transition"
+          >
             <a
               href={`/post/${post.filename}`}
               className="text-blue-600 font-medium hover:underline"
