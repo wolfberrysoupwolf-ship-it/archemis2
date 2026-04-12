@@ -1,7 +1,9 @@
 import { supabase } from "@/lib/supabase";
 
-export default async function TagPage({ params }: { params: { tag: string } }) {
-  const tag = decodeURIComponent(params.tag);
+export default function Page({ params }: { params: { tag: string } }) {
+  const tag = params.tag;
+  return <div>Tag: {tag}</div>;
+}
 
   const { data: post, error } = await supabase
     .from("post")
