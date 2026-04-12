@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   // 画像がある場合はアップロード
   if (file) {
     const fileName = `${Date.now()}-${file.name}`;
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
       .from("post")
       .upload(fileName, file, {
         cacheControl: "3600",

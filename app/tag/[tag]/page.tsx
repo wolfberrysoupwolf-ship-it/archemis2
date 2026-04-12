@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabase";
+import Link from "next/link";
 
 export default async function Page({ params }: { params: { tag: string } }) {
   const tag = params.tag;
 
-  // Supabase からタグ一致の投稿を取得
   const { data: post, error } = await supabase
     .from("post")
     .select("*")
@@ -18,9 +18,9 @@ export default async function Page({ params }: { params: { tag: string } }) {
     <div className="p-8 max-w-3xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">タグ: {tag}</h1>
 
-      <a href="/post" className="text-blue-600 hover:underline text-sm">
+      <Link href="/post" className="text-blue-600 hover:underline text-sm">
         ← 投稿一覧に戻る
-      </a>
+      </Link>
 
       <ul className="space-y-4 mt-6">
         {post?.map((post) => (
@@ -28,24 +28,24 @@ export default async function Page({ params }: { params: { tag: string } }) {
             key={post.id}
             className="border rounded p-4 hover:bg-gray-50 transition"
           >
-            <a
+            <Link
               href={`/post/${post.filename}`}
               className="text-blue-600 font-medium hover:underline"
             >
               {post.title}
-            </a>
+            </Link>
 
             <p className="text-sm text-gray-500 mt-1">{post.description}</p>
 
             <div className="flex gap-2 mt-2">
               {post.tags.map((t: string) => (
-                <a
+                <Link
                   key={t}
                   href={`/tags/${encodeURIComponent(t)}`}
                   className="text-xs bg-gray-200 px-2 py-1 rounded hover:bg-gray-300"
                 >
                   {t}
-                </a>
+                </Link>
               ))}
             </div>
           </li>

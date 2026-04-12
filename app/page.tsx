@@ -3,9 +3,19 @@
 import { useEffect, useState } from "react";
 import PostFormModal from "./components/PostFormModal";
 import PostButton from "./PostButton";
+import Image from "next/image";
+
+// Post の型を定義（必要な項目だけ）
+type Post = {
+  id: string;
+  title: string;
+  description: string | null;
+  file_url: string | null;
+  created_at: string;
+};
 
 export default function HomePage() {
-  const [post, setPost] = useState([]);
+  const [post, setPost] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
 
@@ -16,7 +26,7 @@ export default function HomePage() {
 
       const sorted = Array.isArray(data.post)
         ? data.post.sort(
-            (a, b) =>
+            (a: Post, b: Post) =>
               new Date(b.created_at).getTime() -
               new Date(a.created_at).getTime()
           )
@@ -44,7 +54,7 @@ export default function HomePage() {
           position: "fixed",
           bottom: "210px",
           right: "38px",
-          zIndex: 10, // ← 最背面
+          zIndex: 10,
         }}
         onClick={() => setShowForm(true)}
       >
@@ -65,13 +75,16 @@ export default function HomePage() {
       )}
 
       {/* 投稿一覧（2番目） */}
-      <div className="w-full flex flex-col items-center px-4 mt-[65vh] relative" style={{ zIndex: 40 }}>
+      <div
+        className="w-full flex flex-col items-center px-4 mt-[65vh] relative"
+        style={{ zIndex: 40 }}
+      >
         {loading && (
           <p className="text-[#f7e9b5] mt-10">読み込み中...</p>
         )}
 
         <div className="w-full flex flex-col items-center">
-          {post.map((p: any) => (
+          {post.map((p) => (
             <div
               key={p.id}
               className="
@@ -88,20 +101,37 @@ export default function HomePage() {
               </p>
 
               {p.file_url &&
-                p.file_url.match(/\.(jpg|jpeg|png|pdf)$/i) && (
-                  <img src={p.file_url} className="w-full rounded-lg mb-3" />
+                p.file_url.match(/\.(jpg|jpeg|png)$/i) && (
+                  <Image
+                    src={p.file_url}
+                    alt="投稿画像"
+                    width={800}
+                    height={600}
+                    className="w-full rounded-lg mb-3"
+                  />
+                )}
+
+              {p.file_url &&
+                p.file_url.match(/\.pdf$/i) && (
+                  <a
+                    href={p.file_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-400 underline"
+                  >
+                    PDF を開く
+                  </a>
                 )}
 
               <p
-  className="
-    text-white/80 text-sm
-    break-words
-    whitespace-pre-wrap
-  "
->
-  {p.description || ""}
-</p>
-
+                className="
+                  text-white/80 text-sm
+                  break-words
+                  whitespace-pre-wrap
+                "
+              >
+                {p.description || ""}
+              </p>
             </div>
           ))}
         </div>

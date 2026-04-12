@@ -1,5 +1,6 @@
 import { getProfile } from "./actions";
 import { updateProfile } from "./actions";
+import Image from "next/image";
 
 export default async function EditProfilePage() {
   const data = await getProfile();
@@ -38,9 +39,12 @@ export default async function EditProfilePage() {
           <label className="block text-sm font-semibold">アバター画像</label>
 
           {profile?.avatar_url && (
-            <img
+            <Image
               src={profile.avatar_url}
-              className="w-24 h-24 rounded-full border mb-2"
+              alt="アバター画像"
+              width={96}
+              height={96}
+              className="w-24 h-24 rounded-full border mb-2 object-cover"
             />
           )}
 
