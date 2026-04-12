@@ -1,17 +1,42 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
+
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: "50mb", // ← スマホでも安定するサイズ
+    },
+  },
+};
 
 export async function POST(req: Request) {
-  const body = await req.json();
-  const { title, description, tags, filename } = body;
+  const formData = await req.formData();
+  const file = formData.get("file") as File;
 
-  const { data, error } = await supabase
-    .from("post")
-    .insert([{ title, description, tags, filename }])
-    .select();
-
-  if (error) {
-    return new Response(JSON.stringify({ error }), { status: 400 });
+  if (!file) {
+    return Response.json({ error: "ファイルがありません" }, { status: 400 });
   }
 
-  return new Response(JSON.stringify(data[0]), { status: 200 });
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
+
+  const arrayBuffer = await file.arrayBuffer();
+  const buffer = new Uint8Array(arrayBuffer);
+
+  const filePath = `uploads/${Date.now()}-${file.name}`;
+
+  const { error } = await supabase.storage
+    .from("post")
+    .upload(filePath, buffer, {
+      contentType: file.type,
+    });
+
+  if (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+
+  const { data } = supabase.storage.from("post").getPublicUrl(filePath);
+
+  return Response.json({ url: data.publicUrl });
 }

@@ -1,35 +1,71 @@
-@import "tailwindcss";
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-gray-100;
+
+/* 投稿フォームの基本デザイン（あなたの現状を維持） */
+.post-form {
+  width: 90%;
+  max-width: 380px;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-:root {
-  --background: #f8f5e7;
-  --foreground: #c74444;
+.post-form input[type="text"],
+.post-form input[type="file"] {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #000;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.post-form button {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  background: #3b82f6;
+  color: white;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #f8f5e7;
-    --foreground: #c74444;
+@keyframes bg-down {
+  from {
+    background-position: center 0;
+  }
+  to {
+    background-position: center 100vh;
   }
 }
 
-/* display を書かないことが重要！ */
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes scroll-up {
+  from {
+    background-position: center 0;
+  }
+  to {
+    background-position: center -100vh;
+  }
+}
+
+.animate-scroll-up {
+  animation: scroll-up 70s linear infinite;
+}
+
+/* 背景画像クラス */
+.bg-main {
+  background-image: url('/layout.webp');
+  background-repeat: no-repeat;
+  background-size: cover;
+background-position: bottom center;
+
+  background-position: top;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@300;400;500;700&display=swap');
+
+html, body {
+  font-family: "M PLUS 1p", sans-serif;
 }

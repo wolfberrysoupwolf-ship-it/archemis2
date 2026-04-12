@@ -1,10 +1,12 @@
 export default function CompletePage() {
   return (
-    <div className="bg-white p-6 rounded-lg shadow text-center">
-      <h1 className="text-xl font-bold">投稿が完了しました！</h1>
-      <a href="/" className="text-blue-600 underline block mt-4">
-        一覧に戻る
-      </a>
+    <div className="flex flex-col items-center justify-center h-full text-white">
+      <div className="bg-black/40 backdrop-blur-md p-6 rounded-xl shadow-lg text-center">
+        <h1 className="text-2xl font-bold">投稿が完了しました！</h1>
+        <a href="/" className="text-blue-300 underline block mt-4">
+          一覧に戻る
+        </a>
+      </div>
     </div>
   );
 }

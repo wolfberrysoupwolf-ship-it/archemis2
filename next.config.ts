@@ -1,9 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  typedRoutes: false,
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  // 今は特に設定なしでOK
 };
 
 export default nextConfig;
